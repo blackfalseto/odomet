@@ -253,6 +253,7 @@ function goto(page) {
   window.scrollTo(0, 0);
 }
 $$('.tabbar .tab').forEach(t => t.addEventListener('click', () => goto(t.dataset.page)));
+$('#btn-settings').addEventListener('click', () => goto('settings'));
 
 /* ---------- sheets ---------- */
 function openSheet(id) { $(id).hidden = false; }
