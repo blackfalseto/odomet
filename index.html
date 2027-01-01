@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bahan Bakar: Catatan BBM &amp; Servis</title>
+<meta name="theme-color" content="#0f1419">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bahan Bakar">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <div>
+      <strong>Bahan Bakar</strong>
+      <small>catatan BBM &amp; perawatan</small>
+    </div>
+  </div>
+  <button class="icon-btn" id="btn-settings" aria-label="Pengaturan">⋯</button>
+</header>
+
+<main>
+  <!-- GARASI -->
+  <section class="page" id="page-garage">
+    <div class="page-head">
+      <h1>Garasi</h1>
+      <button class="primary" id="btn-add-vehicle">+ Kendaraan</button>
+    </div>
+    <div id="vehicle-list" class="cards"></div>
+    <p class="empty" id="garage-empty" hidden>Belum ada kendaraan. Tambahkan satu untuk mulai mencatat.</p>
+  </section>
+
+  <!-- DASBOR -->
+  <section class="page" id="page-dash" hidden>
+    <div class="page-head">
+      <div>
+        <h1 id="dash-title">Dasbor</h1>
+        <small id="dash-sub" class="muted"></small>
+      </div>
+      <button class="primary" id="btn-add-fill">+ Isi</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Efisiensi per tangki</h2>
+        <span class="muted" id="chart-unit">km/L</span>
+      </div>
+      <canvas id="chart" height="220"></canvas>
+      <p class="muted" id="chart-note"></p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Riwayat pengisian</h2>
+        <span class="muted" id="fill-count"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl" id="fill-table">
+          <thead>
+            <tr><th>Tanggal</th><th>Odo</th><th>Jumlah</th><th>Harga</th><th>Efisiensi</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty" id="fill-empty" hidden>Belum ada pengisian untuk kendaraan ini.</p>
+    </div>
+  </section>
+
+  <!-- PENGATURAN -->
+  <section class="page" id="page-settings" hidden>
+    <div class="page-head"><h1>Pengaturan</h1></div>
+    <div class="panel">
+      <h2>Data</h2>
+      <div class="row-btns">
+        <button id="btn-export">Ekspor JSON</button>
+        <button id="btn-import">Impor JSON</button>
+      </div>
+      <input type="file" id="file-import" accept="application/json" hidden>
+      <p class="muted">Semua data tersimpan di perangkat ini saja. Ekspor untuk mencadangkan.</p>
+    </div>
+    <div class="panel">
+      <h2>Pilih kendaraan aktif</h2>
+      <div id="settings-vehicles" class="cards"></div>
+    </div>
+    <div class="panel danger-zone">
+      <h2>Zona bahaya</h2>
+      <button class="danger" id="btn-reset">Hapus semua data</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-page="garage" class="tab active">Garasi</button>
+  <button data-page="dash" class="tab">Dasbor</button>
+  <button data-page="settings" class="tab">Atur</button>
+</nav>
+
+<!-- Sheet: kendaraan -->
+<div class="sheet-backdrop" id="sheet-vehicle" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="veh-sheet-title">Tambah kendaraan</h2><button class="icon-btn close">×</button></div>
+    <form id="form-vehicle">
+      <label>Nama<small>mis. Hatchback, Vario, Avanza</small>
+        <input name="name" required placeholder="Hatchback">
+      </label>
+      <label>Jenis
+        <select name="type">
+          <option value="mobil">Mobil</option>
+          <option value="motor">Motor</option>
+          <option value="truk">Truk</option>
+          <option value="listrik">Listrik</option>
+        </select>
+      </label>
+      <label>Warna cat
+        <input name="color" type="color" value="#3b82f6">
+      </label>
+      <label>Satuan efisiensi
+        <select name="unit">
+          <option value="km/L">km/L (BBM)</option>
+          <option value="km/kWh">km/kWh (listrik)</option>
+        </select>
+      </label>
+      <label>Odometer awal (km)
+        <input name="odoStart" type="number" inputmode="numeric" step="0.1" placeholder="0">
+      </label>
+      <div class="sheet-actions">
+        <button type="button" class="ghost close">Batal</button>
+        <button type="submit" class="primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Sheet: pengisian -->
+<div class="sheet-backdrop" id="sheet-fill" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="fill-sheet-title">Catat pengisian</h2><button class="icon-btn close">×</button></div>
+    <form id="form-fill">
+      <label>Tanggal
+        <input name="date" type="date" required>
+      </label>
+      <label>Odometer (km)
+        <input name="odo" type="number" inputmode="decimal" step="0.1" required placeholder="79078">
+      </label>
+      <label>Jumlah <span id="qty-unit-label">(L)</span>
+        <input name="qty" type="number" inputmode="decimal" step="0.01" required placeholder="28,5">
+      </label>
+      <label>Harga total (Rp)
+        <input name="priceTotal" type="number" inputmode="numeric" step="1" placeholder="370500">
+      </label>
+      <label class="check">
+        <input name="full" type="checkbox" checked> Tangki penuh (full-to-full)
+      </label>
+      <label>Catatan
+        <input name="note" placeholder="Pertamax, pom bensin mana">
+      </label>
+      <div class="sheet-actions">
+        <button type="button" class="ghost close">Batal</button>
+        <button type="submit" class="primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
