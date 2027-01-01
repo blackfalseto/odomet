@@ -1,6 +1,6 @@
 {
-  "name": "Bahan Bakar: Catatan BBM & Perawatan",
-  "short_name": "Bahan Bakar",
+  "name": "Odomet: Catatan BBM & Perawatan",
+  "short_name": "Odomet",
   "description": "Catat pengisian BBM/Daya, pantau km/L, biaya per km, dan jadwal servis. Offline-first, tanpa akun.",
   "start_url": ".",
   "scope": ".",

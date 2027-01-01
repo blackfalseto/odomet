@@ -1,4 +1,4 @@
-/* Bahan Bakar PWA: data lokal (localStorage), offline-first */
+/* Odomet PWA: data lokal (localStorage), offline-first */
 (() => {
 'use strict';
 
@@ -327,7 +327,7 @@ $('#btn-export').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `bahan-bakar-${todayISO()}.json`;
+  a.download = `odomet-${todayISO()}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   toast('Data diekspor');
