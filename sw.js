@@ -1,5 +1,5 @@
 /* Service worker: cache-first agar offline */
-const CACHE = 'bb-cache-v1';
+const CACHE = 'bb-cache-v2';
 const ASSETS = [
   './',
   './index.html',
