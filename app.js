@@ -100,8 +100,12 @@ function renderGarage() {
       <div class="metric">
         <b>${eff != null ? nf2.format(eff) : '–'}</b>
         <small>${eff != null ? (v.unit || 'km/L') : 'belum ada data'}</small>
-      </div>`;
-    el.addEventListener('click', () => { activeVehicleId = v.id; save(); goto('dash'); });
+      </div>
+      <button class="icon-btn edit-veh" title="Edit" aria-label="Edit">✎</button>
+      <button class="icon-btn del-veh" title="Hapus" aria-label="Hapus">🗑</button>`;
+    el.querySelector('.info').addEventListener('click', () => { activeVehicleId = v.id; save(); goto('dash'); });
+    el.querySelector('.edit-veh').addEventListener('click', e => { e.stopPropagation(); openEditVehicle(v.id); });
+    el.querySelector('.del-veh').addEventListener('click', e => { e.stopPropagation(); deleteVehicle(v.id); });
     box.appendChild(el);
   }
 }
@@ -270,6 +274,36 @@ $('#btn-add-vehicle').addEventListener('click', () => {
   $('#form-vehicle').reset();
   openSheet('#sheet-vehicle');
 });
+
+function openEditVehicle(vid) {
+  const v = vehicleById(vid);
+  if (!v) return;
+  editingVehicleId = vid;
+  $('#veh-sheet-title').textContent = 'Edit kendaraan';
+  const f = $('#form-vehicle');
+  f.reset();
+  f.name.value = v.name || '';
+  f.type.value = v.type || 'mobil';
+  f.color.value = v.color || '#3b82f6';
+  f.unit.value = v.unit || 'km/L';
+  f.odoStart.value = v.odoStart || '';
+  openSheet('#sheet-vehicle');
+}
+
+function deleteVehicle(vid) {
+  const v = vehicleById(vid);
+  if (!v) return;
+  const fillCount = state.fills.filter(f => f.vehicleId === vid).length;
+  const msg = `Hapus kendaraan "${v.name}"?\n\n${fillCount > 0 ? `${fillCount} catatan pengisian juga akan dihapus.` : 'Semua catatan pengisian untuk kendaraan ini akan dihapus.'}`;
+  if (!confirm(msg)) return;
+  state.vehicles = state.vehicles.filter(x => x.id !== vid);
+  state.fills = state.fills.filter(f => f.vehicleId !== vid);
+  if (activeVehicleId === vid) activeVehicleId = state.vehicles[0]?.id || null;
+  save();
+  goto(activeVehicleId ? 'dash' : 'garage');
+  toast('Kendaraan dihapus');
+}
+
 $('#form-vehicle').addEventListener('submit', e => {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -288,8 +322,9 @@ $('#form-vehicle').addEventListener('submit', e => {
     state.vehicles.push(v);
     activeVehicleId = v.id;
   }
-  save(); closeSheet('#sheet-vehicle'); goto('garage');
-  toast(editingVehicleId ? 'Kendaraan diperbarui' : 'Kendaraan ditambahkan');
+  const wasEdit = !!editingVehicleId;
+  save(); closeSheet('#sheet-vehicle'); editingVehicleId = null; goto('garage');
+  toast(wasEdit ? 'Kendaraan diperbarui' : 'Kendaraan ditambahkan');
 });
 
 /* pengisian */

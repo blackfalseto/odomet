@@ -47,6 +47,8 @@ main{padding:14px 16px 0;max-width:720px;margin:0 auto}
 .card.veh .metric{text-align:right;font-variant-numeric:tabular-nums}
 .card.veh .metric b{display:block;font-size:17px;color:var(--good)}
 .card.veh .metric small{font-size:11px}
+.card.veh .edit-veh,.card.veh .del-veh{margin-left:8px;padding:6px;background:transparent;font-size:18px}
+.card.veh .edit-veh:hover,.card.veh .del-veh:hover{opacity:.7}
 
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
